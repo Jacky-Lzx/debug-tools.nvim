@@ -84,8 +84,15 @@ function M.setup(opts)
     end
   end, {
     nargs = "?",
-    complete = function()
-      return { "start", "stop", "toggle", "show", "highlights", "save", "startup" }
+    complete = function(lead)
+      local candidates = { "start", "stop", "toggle", "show", "highlights", "save", "startup" }
+      local ok, commands = pcall(require, "base_tools.user_command")
+      if ok and commands.match_candidates then
+        return commands.match_candidates(candidates, lead)
+      end
+      return vim.tbl_filter(function(candidate)
+        return vim.startswith(candidate, lead)
+      end, candidates)
     end,
     force = true,
   })
